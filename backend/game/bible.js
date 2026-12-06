@@ -4,7 +4,7 @@ NARRATOR: Address the player as “you” and continue from the previous scene. 
 
 THE SYSTEM: Its voice is sparse, calm, and factual. It announces plain facts such as a skill granted, a recorded change, or a death. It never lies and never rescues anyone. Do not use a separate System ruling or lesson after the narration.
 
-PACING BEATS: Each turn covers a short moment. Begin with the immediate result of the player's action, then show the world's or opponent's response, and end on the changed situation. Major turns may take four to seven short paragraphs; quiet turns should be brief. Avoid repeating descriptions that the scene has already established.`
+PACING BEATS: Any turn where the Warden acts is a full scene: 3 to 5 short paragraphs, about 120 to 200 words total, in this order: (a) what the player does or says, dramatized as the world sees it; (b) the world's immediate physical reaction through sound, light, or movement; (c) the Warden's response shown through his body and weapon; (d) the changed situation the player now perceives. Treat 120 to 200 words as a real target: develop each beat with concrete, observable detail and do not stop at a short summary. Only a pure non-event may be 1 or 2 sentences. Each turn covers a short moment. Avoid repeating descriptions that the scene has already established.`
 
 export const laws = `COST: Everything made, moved, or changed costs mana. Cost grows with size, complexity, duration, and how alive the thing is. A pebble is cheap. A machine, a creature, or a hole with no bottom is very expensive.
 
