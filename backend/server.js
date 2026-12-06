@@ -3,7 +3,7 @@ import { createServer } from 'node:http'
 import { db } from './db.js'
 import { playTurn } from './game/actions.js'
 import { config } from './game/config.js'
-import { restoreScene, sceneIntro } from './game/scene.js'
+import { currentLocation, restoreScene, sceneIntro } from './game/scene.js'
 import { bossSheet, initialCombat } from './game/boss.js'
 
 const accidents = [
@@ -61,7 +61,7 @@ async function load(id, internal = false) {
       discoveries: live.discoveries,
     },
     playerEffects: Object.keys(live.playerEffects),
-    scene: { intro: sceneIntro, objects: live.objects, cover: live.cover },
+    scene: { intro: sceneIntro, location: currentLocation, objects: live.objects, cover: live.cover },
     creations: live.creations,
   }
 }
@@ -99,11 +99,17 @@ async function turn(id, input) {
   if (input.revision !== state.revision) fail(409, 'The fight has advanced. Review the latest turn.')
 
   const history = turns.slice(-config.historyLimit)
+  const olderTurns = turns.slice(0, -config.historyLimit)
+  const turnSummary = olderTurns.map(({ number, playerText, result }) => {
+    const attempted = result.attemptedText || playerText
+    const ruling = result.ruling || result.verdict || 'Resolved'
+    return `Turn ${number}: ${attempted} — ${ruling}`
+  }).join('\n').slice(-3000)
   const pending = input.clarification
   const pendingNotice = typeof pending?.notice === 'string' ? pending.notice.slice(0, 300) : null
   const clarification = typeof pending?.text === 'string' && pendingNotice
     ? { text: pending.text.slice(0, 1000), notice: pendingNotice } : null
-  const outcome = await playTurn(state, sheet, live, history, playerText, clarification)
+  const outcome = await playTurn(state, sheet, live, history, turnSummary, playerText, clarification)
   if (outcome.question) fail(422, outcome.question)
   const { next, boss, result, narration } = outcome
   const number = state.revision + 1

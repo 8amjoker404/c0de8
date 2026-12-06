@@ -12,6 +12,13 @@ export function initialScene() {
 
 export const sceneIntro = 'Two stone pillars flank the room. A broken chain lies among loose rubble beside a deep crack in the floor.'
 
+// Fixed world facts are kept separate from mutable object integrity and cover.
+export const currentLocation = {
+  id: 'warden_chamber',
+  name: 'The Warden’s chamber',
+  description: sceneIntro,
+}
+
 export function restoreScene(live) {
   live.objects ??= initialScene()
   live.cover ??= null
