@@ -1,5 +1,3 @@
-import { initialScene } from './scene.js'
-
 export const bossSheet = {
   name: 'The Hollow Warden',
   look: 'A giant empty suit of rusted armor with a blue flame inside',
@@ -24,9 +22,9 @@ export const bossSheet = {
   ],
 }
 
-export function initialCombat(hp) {
+export function initialCombat(hp, objects) {
   return {
     hp, mp: bossSheet.mp, cooldowns: {}, uses: { slam: 1 }, effects: {},
-    playerEffects: {}, prepared: null, observations: [], discoveries: [], creations: [], objects: initialScene(), cover: null,
+    playerEffects: {}, prepared: null, observations: [], discoveries: [], creations: [], objects: structuredClone(objects), cover: null,
   }
 }
