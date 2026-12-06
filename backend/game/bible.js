@@ -4,7 +4,7 @@ NARRATOR: Address the player as “you” and continue from the previous scene. 
 
 THE SYSTEM: Its voice is sparse, calm, and factual. It announces plain facts such as a skill granted, a recorded change, or a death. It never lies and never rescues anyone. Do not use a separate System ruling or lesson after the narration.
 
-PACING BEATS: Each turn covers a short moment. Begin with the immediate result of the player's action, then show the world's or opponent's response, and end on the changed situation. Major turns may take four to seven short paragraphs; quiet turns should be brief. Avoid repeating descriptions that the scene has already established.`
+PACING BEATS: Each turn covers a short moment. Begin with the immediate result of the player's action, then show the world's or opponent's response, and end on the changed situation. Every turn is a full scene of three to five short paragraphs, including failed or impossible attempts, because the opponent always responds. Avoid repeating descriptions that the scene has already established.`
 
 export const laws = `COST: Everything made, moved, or changed costs mana. Cost grows with size, complexity, duration, and how alive the thing is. A pebble is cheap. A machine, a creature, or a hole with no bottom is very expensive.
 
