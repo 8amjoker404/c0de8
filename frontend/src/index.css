@@ -1,0 +1,12 @@
+:root {
+  font: 16px/1.6 system-ui, sans-serif;
+  color-scheme: dark;
+  color: #eee7db;
+  background: #171512;
+}
+
+body { margin: 0; }
+
+button, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .55; }

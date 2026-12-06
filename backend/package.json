@@ -1,0 +1,12 @@
+{
+  "name": "dungeon-rpg-backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "migrate": "node --env-file=.env migrate.js",
+    "start": "node --env-file=.env server.js"
+  },
+  "dependencies": {
+    "mysql2": "^3.24.6"
+  }
+}

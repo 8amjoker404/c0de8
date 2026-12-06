@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS rpg_bosses (
+  gameId CHAR(36) PRIMARY KEY,
+  sheet JSON NOT NULL,
+  live JSON NOT NULL,
+  FOREIGN KEY (gameId) REFERENCES rpg_games(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
