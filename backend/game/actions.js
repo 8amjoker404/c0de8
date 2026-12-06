@@ -1,6 +1,5 @@
 import { ask } from '../gm/openai.js'
 import { config } from './config.js'
-import { currentLocation } from './scene.js'
 
 const obj = properties => ({
   type: 'object', additionalProperties: false, required: Object.keys(properties), properties,
@@ -67,13 +66,13 @@ function invalidTurn() {
   })
 }
 
-export async function playTurn(state, sheet, live, history, turnSummary, playerText) {
+export async function playTurn(state, sheet, live, location, history, turnSummary, playerText) {
   const { objects, cover, memory, ...savedCombat } = live
   const reply = await ask('play_turn', rules, {
     player: state,
     equippedSkill: { name: config.skills[state.skill].name, description: config.skills[state.skill].description, rank: 1 },
     nearbyWorld: {
-      location: currentLocation,
+      location: { id: location.id, name: location.name, description: location.description },
       objects,
       cover,
       nearbyNpcs: [sheet],

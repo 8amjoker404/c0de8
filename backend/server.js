@@ -3,7 +3,7 @@ import { createServer } from 'node:http'
 import { db } from './db.js'
 import { playTurn } from './game/actions.js'
 import { config } from './game/config.js'
-import { currentLocation, restoreScene, sceneIntro } from './game/scene.js'
+import { getLocation, restoreScene, startLocationId } from './game/scene.js'
 import { bossSheet, initialCombat } from './game/boss.js'
 
 const accidents = [
@@ -44,14 +44,15 @@ async function load(id, internal = false) {
   const { sheet: storedSheet, live: storedLive, ...state } = row
   if (!storedLive || !storedSheet) fail(503, 'Boss data is missing. Run npm run migrate in the backend folder.')
   const sheet = JSON.parse(storedSheet)
-  const live = restoreScene(JSON.parse(storedLive))
+  const location = await getLocation(state.locationId)
+  const live = restoreScene(JSON.parse(storedLive), location.objects)
   state.bossHp = live.hp
   const [rows] = await db.execute(
     'SELECT number, playerText, result, narration FROM rpg_turns WHERE gameId = ? AND number <= ? ORDER BY number',
     [id, state.revision],
   )
   const turns = rows.map(row => ({ ...row, result: JSON.parse(row.result) }))
-  if (internal) return { state, turns, sheet, live }
+  if (internal) return { state, turns, sheet, live, location }
   return {
     state, turns, skills, maxHp: config.hp, maxMp: config.mp,
     boss: {
@@ -60,21 +61,22 @@ async function load(id, internal = false) {
       discoveries: live.discoveries,
     },
     playerEffects: Object.keys(live.playerEffects),
-    scene: { intro: sceneIntro, location: currentLocation, objects: live.objects, cover: live.cover },
+    scene: { name: location.name, intro: location.description, objects: live.objects, cover: live.cover },
     creations: live.creations,
   }
 }
 
 async function start() {
   const id = randomUUID()
+  const location = await getLocation(startLocationId)
   const intro = `${accidents[randomInt(accidents.length)]} You died. You wake on cold stone in a dungeon in a world you know nothing about. A voice calling itself the System offers you one skill. Beyond it waits ${bossSheet.name}.`
   await transaction(async connection => {
     await connection.execute(
-      "INSERT INTO rpg_games (id, intro, hp, mp, bossHp, status) VALUES (?, ?, ?, ?, ?, 'choosing')",
-      [id, intro, config.hp, config.mp, bossSheet.hp],
+      "INSERT INTO rpg_games (id, intro, hp, mp, bossHp, status, locationId) VALUES (?, ?, ?, ?, ?, 'choosing', ?)",
+      [id, intro, config.hp, config.mp, bossSheet.hp, location.id],
     )
     await connection.execute('INSERT INTO rpg_bosses (gameId, sheet, live) VALUES (?, ?, ?)', [
-      id, JSON.stringify(bossSheet), JSON.stringify(initialCombat(bossSheet.hp)),
+      id, JSON.stringify(bossSheet), JSON.stringify(initialCombat(bossSheet.hp, location.objects)),
     ])
   })
   return load(id)
@@ -93,20 +95,20 @@ async function choose(id, skill) {
 async function turn(id, input) {
   const playerText = typeof input.text === 'string' ? input.text : ''
   if (!playerText.trim() || playerText.length > 1000) fail(400, 'Enter a move of 1 to 1000 characters.')
-  const { state, turns, sheet, live } = await load(id, true)
+  const { state, turns, sheet, live, location } = await load(id, true)
   if (state.status !== 'fighting') fail(409, 'This game is not in a fight.')
   if (input.revision !== state.revision) fail(409, 'The fight has advanced. Review the latest turn.')
 
   const history = turns.slice(-config.historyLimit)
   const olderTurns = turns.slice(0, -config.historyLimit)
-  const turnSummary = olderTurns.map(({ number, playerText, result, narration }) => {
+  const oldTurnLines = olderTurns.map(({ number, playerText, result, narration }) => {
     const attempted = (result.attemptedText || playerText).replace(/\s+/g, ' ').slice(0, 140)
     const consequence = narration.replace(/\s+/g, ' ').slice(0, 140)
     return `Turn ${number}: ${attempted} → ${consequence}`
   }).join('\n')
-  const summaryTail = turnSummary.slice(-3000)
+  const summaryTail = oldTurnLines.slice(-3000)
   const turnSummaryForModel = summaryTail.includes('\n') ? summaryTail.slice(summaryTail.indexOf('\n') + 1) : summaryTail
-  const outcome = await playTurn(state, sheet, live, history, turnSummaryForModel, playerText)
+  const outcome = await playTurn(state, sheet, live, location, history, turnSummaryForModel, playerText)
   const { next, boss, result, narration } = outcome
   const number = state.revision + 1
 
