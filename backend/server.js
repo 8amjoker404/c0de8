@@ -57,7 +57,6 @@ async function load(id, internal = false) {
     boss: {
       name: sheet.name, look: sheet.look, hp: live.hp, maxHp: sheet.hp,
       effects: Object.keys(live.effects),
-      warning: sheet.skills.find(skill => skill.id === live.prepared)?.name ?? null,
       discoveries: live.discoveries,
     },
     playerEffects: Object.keys(live.playerEffects),
@@ -100,17 +99,14 @@ async function turn(id, input) {
 
   const history = turns.slice(-config.historyLimit)
   const olderTurns = turns.slice(0, -config.historyLimit)
-  const turnSummary = olderTurns.map(({ number, playerText, result }) => {
-    const attempted = result.attemptedText || playerText
-    const ruling = result.ruling || result.verdict || 'Resolved'
-    return `Turn ${number}: ${attempted} — ${ruling}`
-  }).join('\n').slice(-3000)
-  const pending = input.clarification
-  const pendingNotice = typeof pending?.notice === 'string' ? pending.notice.slice(0, 300) : null
-  const clarification = typeof pending?.text === 'string' && pendingNotice
-    ? { text: pending.text.slice(0, 1000), notice: pendingNotice } : null
-  const outcome = await playTurn(state, sheet, live, history, turnSummary, playerText, clarification)
-  if (outcome.question) fail(422, outcome.question)
+  const turnSummary = olderTurns.map(({ number, playerText, result, narration }) => {
+    const attempted = (result.attemptedText || playerText).replace(/\s+/g, ' ').slice(0, 140)
+    const consequence = narration.replace(/\s+/g, ' ').slice(0, 140)
+    return `Turn ${number}: ${attempted} → ${consequence}`
+  }).join('\n')
+  const summaryTail = turnSummary.slice(-3000)
+  const turnSummaryForModel = summaryTail.includes('\n') ? summaryTail.slice(summaryTail.indexOf('\n') + 1) : summaryTail
+  const outcome = await playTurn(state, sheet, live, history, turnSummaryForModel, playerText)
   const { next, boss, result, narration } = outcome
   const number = state.revision + 1
 

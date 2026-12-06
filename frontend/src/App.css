@@ -32,13 +32,7 @@ h2 { font-size: 1.35rem; }
 blockquote { margin: 0 0 .9rem auto; width: fit-content; max-width: 90%; padding: .55rem .9rem; border-radius: .75rem .75rem .2rem .75rem; background: #302a21; color: #eed9b6; white-space: pre-wrap; }
 .narration { margin: .65rem 0; white-space: pre-wrap; }
 .cursor { display: inline-block; width: .4rem; height: .9em; margin-left: .2rem; vertical-align: middle; background: #d7bc8f; }
-.combat-log { display: flex; flex-wrap: wrap; gap: .35rem; margin: .75rem 0 .4rem; }
-.combat-log span { border: 1px solid #423a2c; background: #22201b; border-radius: .4rem; padding: .1rem .45rem; font-size: .78rem; color: #dbceb8; }
-.combat-log .damage, [role="alert"] { color: #ffaaa0; }
-.warning, .combat-log .warning { color: #ffd08e; }
-.hud .warning, [role="alert"] { margin: .4rem 0 0; }
-.ruling, .effects { color: #c6baa7; font-size: .84rem; }
-.ruling { margin: .32rem 0; }
+.effects { color: #c6baa7; font-size: .84rem; }
 .composer:has(.ending, form, [role="alert"]) { border-top: 1px solid #38342a; padding: .65rem 0 max(.7rem, env(safe-area-inset-bottom)); }
 .effects summary { cursor: pointer; }
 .effects p { margin: .2rem 0; }
@@ -52,5 +46,4 @@ textarea { width: 100%; box-sizing: border-box; min-height: 3.8rem; max-height: 
 .skills button { flex: 1 1 9rem; text-align: left; }
 .skills span { display: block; font-size: .875rem; font-weight: 400; }
 .ending { display: flex; justify-content: space-between; align-items: center; }
-.parts { margin: .35rem 0; padding-inline-start: 1.2rem; font-size: .84rem; color: #c6baa7; }
 .effects[open] { max-height: 25dvh; overflow: auto; }

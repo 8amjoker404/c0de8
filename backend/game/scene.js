@@ -22,10 +22,5 @@ export const currentLocation = {
 export function restoreScene(live) {
   live.objects ??= initialScene()
   live.cover ??= null
-  for (const item of live.creations) {
-    if (item.ammo === undefined && /machine[ -]?gun/i.test(item.name)) {
-      item.ammo = item.uses * config.machineGunBurst
-    }
-  }
   return live
 }

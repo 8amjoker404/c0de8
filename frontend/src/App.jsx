@@ -56,40 +56,10 @@ function StoryText({ text, animate }) {
 }
 
 function Turn({ turn, animate }) {
-  const { result } = turn
-  const lostHp = result.damage_to_player ?? result.lostHp ?? 0
-  const dealt = result.damage_to_boss ?? result.damage ?? 0
-  const hit = { miss: 'Miss', normal: 'Normal hit', critical: 'Critical hit' }[result.hit]
-  const attack = result.boss_attack
-  const outcome = attack && {
-    hit: lostHp ? 'hit' : 'blocked', missed: 'missed', evaded: 'evaded', guarding: 'guarded', interrupted: 'interrupted',
-  }[attack.outcome]
   return (
     <article className="turn">
       <blockquote>{turn.playerText}</blockquote>
       <StoryText text={turn.narration} animate={animate} />
-      <div className="combat-log">
-        {result.after && <span>{result.verdict ?? (result.possible ? 'Attempt accepted' : 'Blocked')}{hit && ` · ${hit}`}</span>}
-        {result.warning && <span className="warning">Preparing {result.warning}</span>}
-        {outcome && <span>{attack.name} · {outcome}</span>}
-        {attack?.reason && <span>{attack.reason}</span>}
-        {result.coverHit && <span>{result.coverHit.name} · {result.coverHit.hp ? `${result.coverHit.hp} integrity` : 'broken'}</span>}
-        {result.recoveredMp > 0 && <span>You +{result.recoveredMp} MP</span>}
-        {lostHp > 0 && <span className="damage">You −{lostHp} HP</span>}
-        {dealt > 0 && <span>Warden −{dealt} HP</span>}
-        {result.healed > 0 && <span>You +{result.healed} HP</span>}
-        {result.spentMp > 0 && <span>You −{result.spentMp} MP</span>}
-        {result.bossSpentMp > 0 && <span>Warden −{result.bossSpentMp} MP</span>}
-        {result.blocked > 0 && <span>{result.blocked} damage blocked</span>}
-        {result.creation && <span>{result.creation.name} · {result.creation.ammo !== undefined ? `${result.creation.ammo} rounds left` : result.creation.turns !== undefined ? `${result.creation.turns} turn(s)` : `${result.creation.uses} uses left`}</span>}
-      </div>
-      {result.parts?.length > 1 && (
-        <ul className="parts" aria-label="Action results">
-          {result.parts.map((part, index) => <li key={index}><strong>{part.name}</strong> · {part.reason}</li>)}
-        </ul>
-      )}
-      {result.ruling && !(result.parts?.length > 1) && <p className="ruling"><strong>System</strong> · {result.ruling}</p>}
-      {result.discovery && <p className="ruling"><strong>Discovered</strong> · {result.discovery}</p>}
     </article>
   )
 }
@@ -102,7 +72,6 @@ function App() {
   const [error, setError] = useState('')
   const [retry, setRetry] = useState(false)
   const [text, setText] = useState('')
-  const [clarification, setClarification] = useState(null)
   const [animatedTurn, setAnimatedTurn] = useState(null)
   const pane = useRef(null)
   const story = useRef(null)
@@ -150,16 +119,10 @@ function App() {
       localStorage.setItem(gameKey, data.state.id)
       setAnimatedTurn(path.endsWith('/turns') ? data.state.revision : null)
       setGame(data)
-      const last = data.turns.at(-1)?.result
-      setClarification(path.endsWith('/turns') && last?.failure?.code === 'offer' ? { text: body.text, notice: last.ruling } : null)
       setText('')
     } catch (error) {
       setError(error.message)
       setRetry(Boolean(error.retryable))
-      if (error.status === 422) {
-        setClarification(previous => previous?.notice === error.message ? previous : { text: body.text, notice: error.message })
-        setText('')
-      }
       if (id && error.status === 409) {
         try {
           setGame(await api(`/${id}`))
@@ -191,7 +154,6 @@ function App() {
               <Stat label="Warden HP" value={game.boss.hp} max={game.boss.maxHp} tone="warden" />
             </div>
           )}
-          {game?.boss.warning && <p className="warning" role="status">The Warden is preparing {game.boss.warning}.</p>}
         </div>
       </header>
       <div className="story-pane" ref={pane} onScroll={event => {
@@ -248,7 +210,7 @@ function App() {
               )}
               <form onSubmit={event => {
                 event.preventDefault()
-                if (!busy && text.trim()) act(`/${id}/turns`, { text, revision: state.revision, clarification })
+                if (!busy && text.trim()) act(`/${id}/turns`, { text, revision: state.revision })
               }}>
                 <label htmlFor="move">What do you do?</label>
                 <textarea id="move" value={text} onChange={event => { setText(event.target.value); setRetry(false) }} maxLength={1000} disabled={busy} required />
